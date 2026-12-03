@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PaisaPal – AI Money Manager</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f3f8f4;--card:#fff;--tx:#17301f;--mu:#6b8473;--pr:#16a34a;--pr2:#dcfce7;--bd:#e1ece4;--rd:#dc2626;--am:#d97706;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a12;--card:#16261c;--tx:#e6f3ea;--mu:#8fa99a;--pr:#34d399;--pr2:#14392a;--bd:#233a2b;--rd:#f87171;--am:#fbbf24}}
+:root[data-theme="dark"]{--bg:#0e1a12;--card:#16261c;--tx:#e6f3ea;--mu:#8fa99a;--pr:#34d399;--pr2:#14392a;--bd:#233a2b;--rd:#f87171;--am:#fbbf24}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:flex;min-height:100vh}
+nav{width:220px;background:var(--card);border-right:1px solid var(--bd);padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.logo{font-weight:800;font-size:20px;color:var(--pr);margin:0 8px 16px}
+nav a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;color:var(--mu);text-decoration:none;font-weight:600}
+nav a.on,nav a:hover{background:var(--pr2);color:var(--pr)}
+nav .sp{flex:1}
+main{flex:1;padding:24px;max-width:1100px;width:100%;margin:0 auto;min-width:0}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 12px}
+.sub{color:var(--mu);margin:0 0 20px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;min-width:0}
+.k{color:var(--mu);font-size:13px}.v{font-size:24px;font-weight:800;margin-top:2px}
+.pos{color:var(--pr)}.neg{color:var(--rd)}
+.ch{position:relative;height:250px}
+input,select,button{font:inherit;color:var(--tx)}
+input,select{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 10px;min-width:0;width:100%}
+.btn{background:var(--pr);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer}
+:root[data-theme="dark"] .btn{color:#062b19}
+.btn.ghost{background:var(--pr2);color:var(--pr)}.btn.sm{padding:5px 10px;font-size:13px}
+.frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
+label{font-size:12px;color:var(--mu);display:block;margin-bottom:3px}
+.tx{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.tx:last-child{border:0}.ic{width:38px;height:38px;border-radius:12px;background:var(--pr2);display:grid;place-items:center;flex:none}
+.tx .m{flex:1;min-width:0}.tx .m b,.tx .m small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+small{color:var(--mu)}
+.bar{height:9px;background:var(--bd);border-radius:9px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--pr);border-radius:9px}
+.bud{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;margin-bottom:14px}
+.tip{background:var(--pr2);border-radius:12px;padding:12px;margin-bottom:8px}
+.chat{height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
+.b{max-width:85%;padding:10px 13px;border-radius:14px;white-space:pre-wrap}
+.b.ai{background:var(--pr2);align-self:flex-start}.b.me{background:var(--pr);color:#fff;align-self:flex-end}
+:root[data-theme="dark"] .b.me{color:#062b19}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chips button{border:1px solid var(--bd);background:var(--card);border-radius:20px;padding:6px 12px;cursor:pointer}
+.row{display:flex;gap:8px}.tabs{display:none}
+@media(max-width:800px){
+nav{position:fixed;bottom:0;left:0;right:0;top:auto;width:auto;height:auto;flex-direction:row;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));border-right:0;border-top:1px solid var(--bd);z-index:20}
+nav .logo,nav .sp,nav .hide{display:none}nav a{flex-direction:column;gap:0;font-size:11px;padding:6px 8px}
+main{padding:16px 14px 90px}.g2{grid-template-columns:1fr}.bud{grid-template-columns:1fr 90px}}
+.note{font-size:12px;color:var(--mu);margin-top:18px}
+</style>
+</head>
+<body>
+<div class="app">
+<nav>
+ <div class="logo">🌿 PaisaPal</div>
+ <a href="#dashboard" data-v="dashboard">📊 <span>Home</span></a>
+ <a href="#transactions" data-v="transactions">💸 <span>Money</span></a>
+ <a href="#budgets" data-v="budgets">🎯 <span>Budget</span></a>
+ <a href="#reports" data-v="reports">📈 <span>Reports</span></a>
+ <a href="#assistant" data-v="assistant">🤖 <span>AI</span></a>
+ <div class="sp"></div>
+ <a href="#" id="theme" class="hide">🌓 <span>Theme</span></a>
+</nav>
+<main id="main"></main>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const EXP=['Food','Transport','Rent','Shopping','Bills','Education','Health','Entertainment','Other'];
+const INC=['Salary','Freelance','Pocket Money','Other'];
+const ICON={Food:'🍜',Transport:'🚌',Rent:'🏠',Shopping:'🛍️',Bills:'💡',Education:'📚',Health:'💊',Entertainment:'🎬',Other:'📦',Salary:'💼',Freelance:'💻','Pocket Money':'🎁'};
+const COL=['#16a34a','#22c55e','#4ade80','#86efac','#0d9488','#2dd4bf','#65a30d','#a3e635','#94a3b8'];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=load(),charts=[],chat=[];
+function seed(){
+ let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280,t=[],now=new Date();let id=1;
+ for(let m=5;m>=0;m--){
+  const d=new Date(now.getFullYear(),now.getMonth()-m,1),y=d.getFullYear(),mo=d.getMonth();
+  const add=(type,amt,cat,day,note)=>{const dt=new Date(y,mo,day);if(dt<=now)t.push({id:id++,type,amt:Math.round(amt),cat,date:iso(dt),note})};
+  add('income',32000,'Salary',1,'Monthly salary');
+  if(rnd()>.4)add('income',3000+rnd()*5000,'Freelance',15,'Side project');
+  add('expense',9000,'Rent',2,'Room rent');
+  add('expense',1200+rnd()*400,'Bills',5,'Electricity & internet');
+  add('expense',299,'Entertainment',8,'OTT subscription');
+  for(let i=0;i<7;i++)add('expense',120+rnd()*450,'Food',3+i*4,['Lunch','Dinner','Groceries','Snacks','Tiffin','Biryani','Coffee'][i]);
+  for(let i=0;i<4;i++)add('expense',60+rnd()*250,'Transport',4+i*7,'Bus / auto / metro');
+  add('expense',800+rnd()*2800,'Shopping',12+Math.floor(rnd()*10),'Clothes / gadgets');
+  if(rnd()>.5)add('expense',500+rnd()*1500,'Education',10,'Course / books');
+  if(rnd()>.6)add('expense',400+rnd()*800,'Health',18,'Pharmacy');
+ }
+ return{tx:t,next:id+1000,budgets:{Food:5000,Transport:1500,Rent:9000,Shopping:3000,Bills:2000,Education:1500,Health:1000,Entertainment:1500,Other:1000},goal:{name:'Emergency fund',target:50000,saved:12000}};
+}
+function load(){try{const r=localStorage.getItem('pp_v1');if(r)return JSON.parse(r)}catch(e){}return seed()}
+function save(){try{localStorage.setItem('pp_v1',JSON.stringify(S))}catch(e){}}
+const mk=d=>d.slice(0,7),curMK=()=>iso(new Date()).slice(0,7);
+function monthsBack(n){const o=[],d=new Date();for(let i=n-1;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);o.push({k:iso(x).slice(0,7),l:x.toLocaleString('en-IN',{month:'short'})})}return o}
+function stats(k){let inc=0,exp=0,cat={};S.tx.forEach(t=>{if(mk(t.date)!==k)return;if(t.type==='income')inc+=t.amt;else{exp+=t.amt;cat[t.cat]=(cat[t.cat]||0)+t.amt}});return{inc,exp,cat,sav:inc-exp}}
+function kill(){charts.forEach(c=>c.destroy());charts=[]}
+function mkChart(id,cfg){const css=getComputedStyle(document.documentElement);Chart.defaults.color=css.getPropertyValue('--mu').trim();Chart.defaults.borderColor=css.getPropertyValue('--bd').trim();cfg.options=Object.assign({responsive:true,maintainAspectRatio:false},cfg.options||{});charts.push(new Chart($(id),cfg))}
+const noChart=()=>typeof Chart==='undefined';
+const txRow=t=>`<div class="tx"><div class="ic">${ICON[t.cat]||'📦'}</div><div class="m"><b>${esc(t.note||t.cat)}</b><small>${esc(t.cat)} · ${new Date(t.date).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</small></div><b class="${t.type==='income'?'pos':'neg'}">${t.type==='income'?'+':'−'}${fmt(t.amt)}</b></div>`;
+
+/* ---------- AI insight engine (runs locally, nothing leaves your device) ---------- */
+function insights(){
+ const k=curMK(),s=stats(k),p=stats(monthsBack(2)[0].k),out=[],rate=s.inc?Math.round(s.sav/s.inc*100):0;
+ const days=new Date().getDate(),dim=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
+ const proj=s.exp/days*dim;
+ if(s.inc)out.push(rate>=20?`Great job! You’re saving ${rate}% of your income this month. Aim to keep it above 20%.`:`Your savings rate is ${rate}%. Try the 50/30/20 rule: needs 50%, wants 30%, savings 20%.`);
+ const top=Object.entries(s.cat).sort((a,b)=>b[1]-a[1]).filter(e=>e[0]!=='Rent')[0];
+ if(top)out.push(`${top[0]} is your biggest flexible expense at ${fmt(top[1])}. Cutting it by 10% would save ${fmt(top[1]*.1)} a month (${fmt(top[1]*1.2)} a year).`);
+ Object.keys(s.cat).forEach(c=>{const b=S.budgets[c];if(b&&s.cat[c]>b)out.push(`⚠️ You’ve exceeded your ${c} budget by ${fmt(s.cat[c]-b)}.`);else if(b&&s.cat[c]>b*.8)out.push(`${c} is at ${Math.round(s.cat[c]/b*100)}% of its budget. Slow down for the rest of the month.`)});
+ if(p.exp&&s.exp>p.exp*1.15&&days>20)out.push(`Spending is ${Math.round((s.exp/p.exp-1)*100)}% higher than last month.`);
+ if(days>3)out.push(`At this pace you’ll spend about ${fmt(proj)} by month-end${s.inc&&proj>s.inc?', which is more than your income. Time to trim!':'.'}`);
+ const g=S.goal;if(g.target>g.saved&&s.sav>0)out.push(`At your current savings, you’d reach “${esc(g.name)}” in about ${Math.ceil((g.target-g.saved)/s.sav)} months.`);
+ return out.length?out:['Add a few transactions and I’ll start finding savings for you.'];
+}
+function reply(q){
+ q=q.toLowerCase();const k=curMK(),s=stats(k),ms=monthsBack(4),inc=s.inc,rate=inc?Math.round(s.sav/inc*100):0;
+ const cat=EXP.find(c=>q.includes(c.toLowerCase()));
+ if(cat){const prev=ms.slice(0,3).map(m=>stats(m.k).cat[cat]||0),avg=prev.reduce((a,b)=>a+b,0)/3,cur=s.cat[cat]||0,b=S.budgets[cat];
+  return `${cat}: ${fmt(cur)} this month vs a 3-month average of ${fmt(avg)}.\nBudget: ${b?fmt(b)+' ('+Math.round(cur/b*100)+'% used)':'not set'}.\n${cur>avg*1.1?'You’re spending above your usual. Review the recent entries for avoidable items.':'You’re in line with your usual pattern. Nice!'}`}
+ if(/summary|overview|how am i|status/.test(q))return `This month so far:\n• Income: ${fmt(s.inc)}\n• Expenses: ${fmt(s.exp)}\n• Savings: ${fmt(s.sav)} (${rate}%)\n\n${insights()[0]}`;
+ if(/predict|forecast|end of month|project/.test(q)){const d=new Date().getDate(),dim=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();return `Based on ${d} days of spending, I project ${fmt(s.exp/d*dim)} in expenses by month-end, leaving about ${fmt(inc-s.exp/d*dim)} of your ${fmt(inc)} income.`}
+ if(/budget|overspen|limit/.test(q)){const l=Object.keys(S.budgets).filter(c=>s.cat[c]).map(c=>`• ${c}: ${fmt(s.cat[c])} / ${fmt(S.budgets[c])} (${Math.round(s.cat[c]/S.budgets[c]*100)}%)`);return l.length?'Budget status:\n'+l.join('\n'):'No spending yet this month.'}
+ if(/goal|target|emergency/.test(q)){const g=S.goal;return `“${g.name}”: ${fmt(g.saved)} of ${fmt(g.target)} (${Math.round(g.saved/g.target*100)}%).\n${s.sav>0?'Saving '+fmt(s.sav)+'/month, you’ll get there in ~'+Math.ceil((g.target-g.saved)/s.sav)+' months.':'Free up some monthly savings to move closer.'}`}
+ if(/save|saving|tip|reduce|cut|advice|help/.test(q))return 'Personalised tips:\n'+insights().map(x=>'• '+x).join('\n')+'\n\nGeneral: automate a transfer to savings on salary day, and wait 24 hours before non-essential purchases.';
+ return 'I can help with: “monthly summary”, “saving tips”, “budget status”, “forecast”, “goal progress”, or a category like “food” or “shopping”. Try one!';
+}
+
+/* ---------- Views ---------- */
+const V={};
+V.dashboard=()=>{
+ const s=stats(curMK()),bal=S.tx.reduce((a,t)=>a+(t.type==='income'?t.amt:-t.amt),0),rate=s.inc?Math.round(s.sav/s.inc*100):0;
+ $('#main').innerHTML=`<h1>Hello 👋</h1><p class="sub">Here’s your money at a glance for ${new Date().toLocaleString('en-IN',{month:'long',year:'numeric'})}.</p>
+ <div class="grid g4"><div class="card"><div class="k">Total balance</div><div class="v">${fmt(bal)}</div></div>
+ <div class="card"><div class="k">Income</div><div class="v pos">${fmt(s.inc)}</div></div>
+ <div class="card"><div class="k">Expenses</div><div class="v neg">${fmt(s.exp)}</div></div>
+ <div class="card"><div class="k">Savings rate</div><div class="v">${rate}%</div></div></div>
+ <div class="grid g2" style="margin-top:14px"><div class="card"><h2>Income vs expenses</h2><div class="ch"><canvas id="c1"></canvas></div></div>
+ <div class="card"><h2>Spending by category</h2><div class="ch"><canvas id="c2"></canvas></div></div>
+ <div class="card"><h2>🤖 AI insights</h2>${insights().slice(0,3).map(x=>`<div class="tip">${x}</div>`).join('')}<a href="#assistant" class="btn ghost sm" style="text-decoration:none;display:inline-block">Ask the assistant</a></div>
+ <div class="card"><h2>Recent transactions</h2>${[...S.tx].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,6).map(txRow).join('')||'<small>No transactions yet.</small>'}</div></div>`;
+ if(noChart())return;
+ const ms=monthsBack(6),st=ms.map(m=>stats(m.k));
+ mkChart('#c1',{type:'bar',data:{labels:ms.map(m=>m.l),datasets:[{label:'Income',data:st.map(x=>x.inc),backgroundColor:'#16a34a',borderRadius:6},{label:'Expenses',data:st.map(x=>x.exp),backgroundColor:'#86efac',borderRadius:6}]}});
+ const cats=Object.entries(s.cat);
+ mkChart('#c2',{type:'doughnut',data:{labels:cats.map(c=>c[0]),datasets:[{data:cats.map(c=>c[1]),backgroundColor:COL,borderWidth:0}]},options:{plugins:{legend:{position:'right'}}}});
+};
+V.transactions=()=>{
+ const today=iso(new Date());
+ $('#main').innerHTML=`<h1>Transactions</h1><p class="sub">Add income and expenses, or filter your history.</p>
+ <div class="card"><form id="f" class="frm" autocomplete="off">
+ <div><label>Type</label><select id="ty"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+ <div><label>Amount (₹)</label><input id="am" type="number" min="1" step="1" required placeholder="500"></div>
+ <div><label>Category</label><select id="ca"></select></div>
+ <div><label>Date</label><input id="dt" type="date" value="${today}" max="${today}" required></div>
+ <div><label>Note</label><input id="nt" maxlength="60" placeholder="Optional"></div>
+ <button class="btn">+ Add</button></form></div>
+ <div class="card" style="margin-top:14px"><div class="frm" style="margin-bottom:8px">
+ <div><label>Filter type</label><select id="fy"><option value="">All</option><option value="income">Income</option><option value="expense">Expense</option></select></div>
+ <div><label>Category</label><select id="fc"><option value="">All</option>${[...EXP,...INC.filter(i=>!EXP.includes(i))].map(c=>`<option>${c}</option>`).join('')}</select></div>
+ <div><label>Month</label><select id="fm"><option value="">All time</option>${monthsBack(6).reverse().map(m=>`<option value="${m.k}">${m.k}</option>`).join('')}</select></div>
+ <button class="btn ghost" id="csv" type="button">⬇ Export CSV</button></div><div id="list"></div></div>`;
+ const fill=()=>{$('#ca').innerHTML=($('#ty').value==='income'?INC:EXP).map(c=>`<option>${c}</option>`).join('')};fill();$('#ty').onchange=fill;
+ const list=()=>{const a=S.tx.filter(t=>(!$('#fy').value||t.type===$('#fy').value)&&(!$('#fc').value||t.cat===$('#fc').value)&&(!$('#fm').value||mk(t.date)===$('#fm').value)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,100);
+  $('#list').innerHTML=a.map(t=>txRow(t).replace('</div></div><b','</div></div><b').replace(/(<b class="(?:pos|neg)">.*?<\/b>)<\/div>$/,`$1<button class="btn ghost sm" data-d="${t.id}" aria-label="Delete">✕</button></div>`)).join('')||'<small>Nothing found.</small>';
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.tx=S.tx.filter(t=>t.id!=b.dataset.d);save();list()})};list();
+ ['fy','fc','fm'].forEach(i=>$('#'+i).onchange=list);
+ $('#f').onsubmit=e=>{e.preventDefault();const amt=Math.round(+$('#am').value);if(!(amt>0))return;S.tx.push({id:S.next++,type:$('#ty').value,amt,cat:$('#ca').value,date:$('#dt').value,note:$('#nt').value.trim()});save();V.transactions()};
+ $('#csv').onclick=()=>{const rows=['Date,Type,Category,Amount (INR),Note',...S.tx.map(t=>[t.date,t.type,t.cat,t.amt,'"'+t.note.replace(/"/g,'""')+'"'].join(','))];const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(rows.join('\n'));a.download='transactions.csv';a.click()};
+};
+V.budgets=()=>{
+ const s=stats(curMK()),g=S.goal,tot=Object.values(S.budgets).reduce((a,b)=>a+(+b||0),0);
+ $('#main').innerHTML=`<h1>Budget planner</h1><p class="sub">Set monthly limits. Total planned: <b>${fmt(tot)}</b> · Spent: <b>${fmt(s.exp)}</b></p>
+ <div class="grid g2"><div class="card"><h2>Category budgets</h2>${EXP.map(c=>{const sp=s.cat[c]||0,b=+S.budgets[c]||0,p=b?Math.min(100,sp/b*100):0,col=sp>b&&b?'var(--rd)':p>80?'var(--am)':'var(--pr)';
+  return `<div class="bud"><div>${ICON[c]} <b>${c}</b> <small>${fmt(sp)} / ${b?fmt(b):'no limit'}</small><div class="bar"><i style="width:${p}%;background:${col}"></i></div></div><input type="number" min="0" step="100" value="${b}" data-b="${c}" aria-label="${c} budget"></div>`}).join('')}</div>
+ <div class="card"><h2>🎯 Savings goal</h2><div class="frm" style="grid-template-columns:1fr;gap:8px"><div><label>Goal name</label><input id="gn" value="${esc(g.name)}" maxlength="40"></div>
+ <div><label>Target (₹)</label><input id="gt" type="number" min="1" value="${g.target}"></div><div><label>Saved so far (₹)</label><input id="gs" type="number" min="0" value="${g.saved}"></div></div>
+ <div class="bar" style="height:14px;margin-top:14px"><i style="width:${Math.min(100,g.saved/g.target*100)}%"></i></div>
+ <b>${Math.round(g.saved/g.target*100)}%</b> <small>of ${fmt(g.target)} · ${fmt(Math.max(0,g.target-g.saved))} to go</small></div></div>`;
+ document.querySelectorAll('[data-b]').forEach(i=>i.onchange=()=>{S.budgets[i.dataset.b]=Math.max(0,+i.value||0);save();V.budgets()});
+ const sg=()=>{S.goal={name:$('#gn').value||'Goal',target:Math.max(1,+$('#gt').value||1),saved:Math.max(0,+$('#gs').value||0)};save();V.budgets()};
+ ['gn','gt','gs'].forEach(i=>$('#'+i).onchange=sg);
+};
+V.reports=()=>{
+ const ms=monthsBack(6),st=ms.map(m=>stats(m.k)),s=stats(curMK()),all=st.reduce((a,x)=>({i:a.i+x.inc,e:a.e+x.exp}),{i:0,e:0});
+ $('#main').innerHTML=`<h1>Reports</h1><p class="sub">Your last 6 months, analysed.</p>
+ <div class="grid g4"><div class="card"><div class="k">6-mo income</div><div class="v pos">${fmt(all.i)}</div></div><div class="card"><div class="k">6-mo expenses</div><div class="v neg">${fmt(all.e)}</div></div>
+ <div class="card"><div class="k">Avg monthly spend</div><div class="v">${fmt(all.e/6)}</div></div><div class="card"><div class="k">Net saved</div><div class="v">${fmt(all.i-all.e)}</div></div></div>
+ <div class="grid g2" style="margin-top:14px"><div class="card"><h2>Monthly savings</h2><div class="ch"><canvas id="r1"></canvas></div></div>
+ <div class="card"><h2>Expense trend</h2><div class="ch"><canvas id="r2"></canvas></div></div>
+ <div class="card"><h2>This month by category</h2><div class="ch"><canvas id="r3"></canvas></div></div>
+ <div class="card"><h2>Top spending categories (6 months)</h2><div id="top"></div></div></div>`;
+ const tot={};ms.forEach(m=>{const c=stats(m.k).cat;for(const k in c)tot[k]=(tot[k]||0)+c[k]});
+ const top=Object.entries(tot).sort((a,b)=>b[1]-a[1]),mx=top[0]?top[0][1]:1;
+ $('#top').innerHTML=top.map(([c,v])=>`<div style="margin-bottom:8px">${ICON[c]} ${c} <b style="float:right">${fmt(v)}</b><div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join('');
+ if(noChart())return;
+ mkChart('#r1',{type:'bar',data:{labels:ms.map(m=>m.l),datasets:[{label:'Saved',data:st.map(x=>x.sav),backgroundColor:st.map(x=>x.sav>=0?'#16a34a':'#dc2626'),borderRadius:6}]},options:{plugins:{legend:{display:false}}}});
+ mkChart('#r2',{type:'line',data:{labels:ms.map(m=>m.l),datasets:[{label:'Expenses',data:st.map(x=>x.exp),borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,.15)',fill:true,tension:.35}]},options:{plugins:{legend:{display:false}}}});
+ const cs=Object.entries(s.cat).sort((a,b)=>b[1]-a[1]);
+ mkChart('#r3',{type:'bar',data:{labels:cs.map(c=>c[0]),datasets:[{label:'Spent',data:cs.map(c=>c[1]),backgroundColor:'#22c55e',borderRadius:6}]},options:{indexAxis:'y',plugins:{legend:{display:false}}}});
+};
+V.assistant=()=>{
+ $('#main').innerHTML=`<h1>🤖 AI assistant</h1><p class="sub">Personalised insights from your own data. Analysis runs entirely on your device.</p>
+ <div class="card"><div class="chat" id="chat"></div><div class="chips">${['Monthly summary','Saving tips','Budget status','Forecast','Goal progress','How is my food spending?'].map(q=>`<button>${q}</button>`).join('')}</div>
+ <form class="row" id="cf"><input id="ci" placeholder="Ask about your spending…" maxlength="200" autocomplete="off"><button class="btn">Send</button></form></div>
+ <p class="note">🔒 Privacy: all data is stored only in this browser. There is no bank connection, and nothing is sent to a server.
+ <a href="#" id="wipe">Reset to demo data</a> · <a href="#" id="clr">Delete all my data</a></p>`;
+ const draw=()=>{const c=$('#chat');c.innerHTML='';chat.forEach(m=>{const d=document.createElement('div');d.className='b '+m.r;d.textContent=m.t;c.appendChild(d)});c.scrollTop=c.scrollHeight};
+ if(!chat.length)chat.push({r:'ai',t:'Hi! I’m your money assistant. Ask me for a summary, saving tips, or about any category.'});draw();
+ const ask=q=>{if(!q.trim())return;chat.push({r:'me',t:q},{r:'ai',t:reply(q)});draw()};
+ $('#cf').onsubmit=e=>{e.preventDefault();ask($('#ci').value);$('#ci').value=''};
+ document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>ask(b.textContent));
+ $('#wipe').onclick=e=>{e.preventDefault();if(confirm('Replace your data with fresh demo data?')){S=seed();save();V.assistant()}};
+ $('#clr').onclick=e=>{e.preventDefault();if(confirm('Delete all transactions and budgets?')){S={tx:[],next:1,budgets:{},goal:{name:'My goal',target:10000,saved:0}};save();V.assistant()}};
+};
+function route(){const v=(location.hash.slice(1)in V)?location.hash.slice(1):'dashboard';kill();document.querySelectorAll('nav a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));V[v]();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+$('#theme').onclick=e=>{e.preventDefault();const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';route()};
+route();
+</script>
+</body>
+</html>
